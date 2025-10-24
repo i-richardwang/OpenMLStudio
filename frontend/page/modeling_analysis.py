@@ -32,34 +32,34 @@ from backend.analysis.model_utils import initialize_session_state
 
 def display_operation_settings() -> None:
     """Display operation settings as a unified UI entry point."""
-    st.markdown("## Operation Settings")
+    st.markdown("## 操作设置")
     with st.container(border=True):
         col1, col2 = st.columns(2)
 
         with col1:
             mode = st.radio(
-                "Choose Operation Mode",
-                options=["Train a New Model", "Use a Saved Model"],
+                "选择操作模式",
+                options=["训练新模型", "使用已保存的模型"],
                 index=0 if st.session_state.mode == "train" else 1,
                 key="mode_radio",
             )
-            st.session_state.mode = "train" if mode == "Train a New Model" else "predict"
+            st.session_state.mode = "train" if mode == "训练新模型" else "predict"
 
         with col2:
             problem_type = st.radio(
-                "Choose Problem Type",
-                options=["Classification", "Regression"],
+                "选择问题类型",
+                options=["分类", "回归"],
                 index=0 if st.session_state.problem_type == "classification" else 1,
                 key="problem_type_radio",
             )
             st.session_state.problem_type = (
-                "classification" if problem_type == "Classification" else "regression"
+                "classification" if problem_type == "分类" else "regression"
             )
 
     # Simple info message based on mode
     if st.session_state.mode == "train":
-        note = "For classification, target must have exactly 2 classes." if st.session_state.problem_type == "classification" else ""
-        st.info(f"Training mode selected. Upload your data and configure model parameters. {note}")
+        note = "分类任务要求目标变量恰好有 2 个类别。" if st.session_state.problem_type == "classification" else ""
+        st.info(f"已选择训练模式。请上传数据并配置模型参数。{note}")
 
 
 def main() -> None:
@@ -70,7 +70,7 @@ def main() -> None:
         st.session_state.update(initialize_session_state())
         st.session_state.initialized = True
 
-    st.title("📊 OpenMLStudio - Modeling")
+    st.title("📊 OpenMLStudio - 模型训练")
     st.markdown("---")
 
     display_info_message()
@@ -88,7 +88,7 @@ def main() -> None:
             display_results()
 
             do_model_interpretation = st.checkbox(
-                "Run model interpretation", value=st.session_state.do_model_interpretation
+                "运行模型解释", value=st.session_state.do_model_interpretation
             )
 
             if do_model_interpretation != st.session_state.do_model_interpretation:

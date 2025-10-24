@@ -19,7 +19,7 @@ show_sidebar()
 def main():
     st.title("🚀 OpenMLStudio")
     st.markdown("---")
-    st.markdown("### Open-source Machine Learning Studio")
+    st.markdown("### 开源机器学习平台")
 
     display_project_intro()
     display_architecture_diagrams()
@@ -32,21 +32,21 @@ def main():
 
 def display_project_intro():
     st.info(
-        "OpenMLStudio is an open-source ML platform for binary classification (2 classes) and regression. "
-        "Train, evaluate, and interpret models without coding."
+        "OpenMLStudio 是一款开源机器学习平台，专注于二分类（2个类别）和回归任务。"
+        "无需编码即可训练、评估和解释模型。"
     )
 
 
 def display_feature_overview():
-    st.markdown("## Feature Overview")
+    st.markdown("## 功能特性")
 
     features = [
-        ("📊 Data Import", "CSV/Excel upload with validation"),
-        ("🤖 Algorithms", "Random Forest, Decision Tree, XGBoost, Linear Regression"),
-        ("⚙️ Auto-tuning", "Optuna & GridSearchCV optimization"),
-        ("📈 Evaluation", "ROC-AUC, confusion matrix, MSE, R²"),
-        ("🔍 Interpretability", "SHAP analysis"),
-        ("💾 Model Management", "Save and reuse models"),
+        ("📊 数据导入", "支持 CSV/Excel 上传与验证"),
+        ("🤖 算法支持", "Random Forest、Decision Tree、XGBoost、Linear Regression"),
+        ("⚙️ 自动调参", "Optuna 和 GridSearchCV 超参数优化"),
+        ("📈 模型评估", "ROC-AUC、混淆矩阵、MSE、R²"),
+        ("🔍 模型解释", "SHAP 可解释性分析"),
+        ("💾 模型管理", "保存和复用训练好的模型"),
     ]
 
     cols = st.columns(2)
@@ -58,25 +58,25 @@ def display_feature_overview():
 
 
 def display_project_highlights():
-    st.markdown("## Highlights")
+    st.markdown("## 核心亮点")
     st.markdown(
         """
-        - No coding required - intuitive web UI
-        - Binary classification (2 classes) and regression
-        - Auto hyperparameter tuning (Optuna, GridSearchCV)
-        - SHAP model interpretation
-        - Save and reuse trained models
+        - 零编码 - 直观的 Web 界面操作
+        - 支持二分类（2个类别）和回归任务
+        - 自动超参数调优（Optuna、GridSearchCV）
+        - SHAP 模型可解释性分析
+        - 保存和复用训练好的模型
         """
     )
 
 
 def display_architecture_diagrams():
-    st.markdown("## Architecture Diagrams")
+    st.markdown("## 系统架构")
     assets_dir = Path(__file__).resolve().parent / "assets"
 
     diagrams = [
-        ("System Architecture", assets_dir / "system_architecture.svg"),
-        ("Usage Flow", assets_dir / "usage_flow.svg"),
+        ("系统架构图", assets_dir / "system_architecture.svg"),
+        ("使用流程图", assets_dir / "usage_flow.svg"),
     ]
 
     for title, svg_path in diagrams:
@@ -84,7 +84,7 @@ def display_architecture_diagrams():
             if svg_path.exists():
                 st.image(str(svg_path), use_container_width=True)
             else:
-                st.info("Diagram image not found. Run 'uv run render-diagrams --format svg' to generate.")
+                st.info("未找到架构图。请运行 'uv run render-diagrams --format svg' 生成。")
 
 
 main()

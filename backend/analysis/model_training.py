@@ -45,15 +45,15 @@ def display_data_upload_and_preview(for_prediction: bool = False) -> None:
     Args:
         for_prediction: whether the upload is for prediction
     """
-    st.markdown("## Data Upload & Preview")
+    st.markdown("## 数据上传与预览")
     with st.container(border=True):
         # Regular file upload comes first
         uploaded_file = st.file_uploader(
-            "Upload CSV or Excel file", type=["csv", "xlsx", "xls"]
+            "上传 CSV 或 Excel 文件", type=["csv", "xlsx", "xls"]
         )
 
         # Example dataset button beneath uploader to avoid visual dominance
-        use_sample = st.button("Use sample data (HR-Attrition)", type="secondary")
+        use_sample = st.button("使用示例数据（HR员工流失）", type="secondary")
 
         data = None
         if uploaded_file is not None:
@@ -64,7 +64,7 @@ def display_data_upload_and_preview(for_prediction: bool = False) -> None:
                     else pd.read_excel(uploaded_file)
                 )
             except Exception as e:
-                st.error(f"Error processing file: {str(e)}")
+                st.error(f"文件处理错误：{str(e)}")
         elif use_sample:
             try:
                 project_root = os.path.abspath(
@@ -78,7 +78,7 @@ def display_data_upload_and_preview(for_prediction: bool = False) -> None:
                 )
                 data = pd.read_csv(sample_path)
             except Exception as e:
-                st.error(f"Error loading sample data: {str(e)}")
+                st.error(f"加载示例数据时出错：{str(e)}")
 
         # Unified display and session update logic to avoid duplicated views
         if data is not None:
@@ -88,11 +88,11 @@ def display_data_upload_and_preview(for_prediction: bool = False) -> None:
             else:
                 handle_training_data_upload(data)
 
-            st.caption(f"Dataset: {len(data)} rows × {len(data.columns)} columns")
+            st.caption(f"数据集：{len(data)} 行 × {len(data.columns)} 列")
             # Preview only; training still uses original data
             st.dataframe(data.head().astype(str), use_container_width=True)
-            with st.expander("View dtype info", expanded=False):
-                dtype_df = data.dtypes.astype(str).to_frame(name="dtype")
+            with st.expander("查看数据类型信息", expanded=False):
+                dtype_df = data.dtypes.astype(str).to_frame(name="数据类型")
                 st.dataframe(dtype_df, use_container_width=True)
 
 
@@ -110,17 +110,17 @@ def handle_prediction_data_upload(data: pd.DataFrame) -> None:
         extra_features = data_features - model_features
 
         if missing_features:
-            st.warning(f"⚠️ Missing features in uploaded data: {', '.join(missing_features)}")
+            st.warning(f"⚠️ 上传的数据缺少必需的特征：{', '.join(missing_features)}")
             return
 
         st.session_state.uploaded_data = data
         st.session_state.data_validated = True
-        st.success("✅ Data uploaded successfully!")
+        st.success("✅ 数据上传成功！")
 
         if extra_features:
-            st.info(f"ℹ️ Extra features: {', '.join(extra_features)}")
+            st.info(f"ℹ️ 额外的特征（将被忽略）：{', '.join(extra_features)}")
     else:
-        st.warning("⚠️ Please select a model before uploading data.")
+        st.warning("⚠️ 请先选择模型再上传数据。")
 
 
 def handle_training_data_upload(data: pd.DataFrame) -> None:
@@ -132,22 +132,22 @@ def handle_training_data_upload(data: pd.DataFrame) -> None:
     """
     st.session_state.df = data
     st.session_state.data_validated = True
-    st.success("File uploaded successfully!")
+    st.success("文件上传成功！")
 
 
 def display_column_selection() -> None:
     """Display column selection UI"""
     if st.session_state.df is not None:
-        st.markdown("## Variable Selection")
+        st.markdown("## 变量选择")
         with st.container(border=True):
             st.session_state.target_column = st.selectbox(
-                "Select target column",
+                "选择目标列",
                 options=st.session_state.df.columns,
                 key="target_column_select",
             )
-            with st.expander("Select feature columns", expanded=False):
+            with st.expander("选择特征列", expanded=False):
                 st.session_state.feature_columns = st.multiselect(
-                    "Select feature columns",
+                    "选择特征列",
                     options=[
                         col
                         for col in st.session_state.df.columns
@@ -164,7 +164,7 @@ def display_column_selection() -> None:
             validate_problem_type()
 
             # Drop rows that contain null values in selected columns
-            if st.button("Confirm features and target"):
+            if st.button("确认特征和目标变量"):
                 original_row_count = len(st.session_state.df)
                 st.session_state.df = st.session_state.df.dropna(
                     subset=[st.session_state.target_column]
@@ -173,7 +173,7 @@ def display_column_selection() -> None:
                 new_row_count = len(st.session_state.df)
                 removed_rows = original_row_count - new_row_count
                 st.success(
-                    f"Removed {removed_rows} rows with missing values. Remaining rows: {new_row_count}."
+                    f"已移除 {removed_rows} 行缺失值。剩余行数：{new_row_count}。"
                 )
 
 
@@ -189,20 +189,20 @@ def validate_problem_type() -> None:
         
         if n_classes < MIN_CLASSES_FOR_CLASSIFICATION:
             st.error(
-                f"❌ Target variable '{target_col}' has only {n_classes} unique value(s). "
-                f"Binary classification requires exactly {MAX_CLASSES_FOR_CLASSIFICATION} classes."
+                f"❌ 目标变量 '{target_col}' 仅有 {n_classes} 个唯一值。"
+                f"二分类任务要求恰好 {MAX_CLASSES_FOR_CLASSIFICATION} 个类别。"
             )
             st.session_state.problem_valid = False
         elif n_classes > MAX_CLASSES_FOR_CLASSIFICATION:
             unique_values = sorted(target_data.unique())[:10]  # Show first 10 values
             st.error(
-                f"❌ Target variable '{target_col}' has {n_classes} unique values "
-                f"(e.g., {unique_values}{'...' if n_classes > 10 else ''}).\n\n"
-                f"**This tool only supports binary classification (exactly {MAX_CLASSES_FOR_CLASSIFICATION} classes).**\n\n"
-                "💡 Suggestions:\n"
-                "- Convert your target to binary (e.g., 'Yes/No', '0/1', 'True/False')\n"
-                "- Combine multiple classes into two groups\n"
-                "- Use another tool that supports multi-class classification"
+                f"❌ 目标变量 '{target_col}' 有 {n_classes} 个唯一值 "
+                f"（例如：{unique_values}{'...' if n_classes > 10 else ''}）。\n\n"
+                f"**本工具仅支持二分类（恰好 {MAX_CLASSES_FOR_CLASSIFICATION} 个类别）。**\n\n"
+                "💡 建议：\n"
+                "- 将目标变量转换为二分类（如 '是/否'、'0/1'、'True/False'）\n"
+                "- 将多个类别合并为两组\n"
+                "- 使用支持多分类的其他工具"
             )
             st.session_state.problem_valid = False
         else:
@@ -210,7 +210,7 @@ def validate_problem_type() -> None:
             class_values = sorted(target_data.unique())
             class_counts = target_data.value_counts()
             st.success(
-                f"✅ Binary classification target detected: **{class_values[0]}** ({class_counts[class_values[0]]}) "
+                f"✅ 检测到二分类目标：**{class_values[0]}** ({class_counts[class_values[0]]}) "
                 f"vs **{class_values[1]}** ({class_counts[class_values[1]]})"
             )
             
@@ -218,30 +218,30 @@ def validate_problem_type() -> None:
             class_ratio = min(class_counts) / max(class_counts)
             if class_ratio < CLASS_IMBALANCE_THRESHOLD:
                 st.warning(
-                    f"⚠️ Class imbalance detected (ratio: {class_ratio:.2%}). "
-                    "Consider using techniques like SMOTE, class weights, or stratified sampling."
+                    f"⚠️ 检测到类别不平衡（比例：{class_ratio:.2%}）。"
+                    "建议使用 SMOTE、类别权重或分层采样等技术。"
                 )
         
         # Additional check for continuous-looking data
         if target_data.dtype in ["int64", "float64"] and n_classes > 10:
             st.warning(
-                "⚠️ The target appears to be continuous numeric data. "
-                "Consider using **Regression** instead of Classification."
+                "⚠️ 目标变量似乎是连续数值数据。"
+                "建议使用**回归**而非分类。"
             )
             
     else:  # regression
         if target_data.dtype not in ["int64", "float64"]:
             st.error(
-                f"❌ Target variable '{target_col}' is not numeric (dtype: {target_data.dtype}). "
-                "Regression requires a numeric target variable."
+                f"❌ 目标变量 '{target_col}' 不是数值类型（数据类型：{target_data.dtype}）。"
+                "回归任务需要数值型目标变量。"
             )
             st.session_state.problem_valid = False
         else:
             # Show regression target statistics
             st.success(
-                f"✅ Regression target validated: "
-                f"Range [{target_data.min():.2f}, {target_data.max():.2f}], "
-                f"Mean: {target_data.mean():.2f}, Std: {target_data.std():.2f}"
+                f"✅ 回归目标变量验证通过："
+                f"范围 [{target_data.min():.2f}, {target_data.max():.2f}]，"
+                f"均值：{target_data.mean():.2f}，标准差：{target_data.std():.2f}"
             )
 
 
@@ -252,7 +252,7 @@ def display_model_training_and_advanced_settings() -> None:
         and st.session_state.target_column
         and st.session_state.feature_columns
     ):
-        st.markdown("## Model Training")
+        st.markdown("## 模型训练")
         with st.container(border=True):
             display_data_split_settings()
             display_preprocessing_settings()
@@ -260,15 +260,15 @@ def display_model_training_and_advanced_settings() -> None:
 
             training_disabled = not st.session_state.get("problem_valid", True)
             if training_disabled:
-                st.warning("Fix target/feature validation issues before training.")
+                st.warning("请先解决目标/特征验证问题再开始训练。")
 
-            if st.button("Start Training", disabled=training_disabled):
+            if st.button("开始训练", disabled=training_disabled):
                 train_and_evaluate_model()
 
 
 def display_model_parameters_settings() -> None:
     """Display model parameter settings"""
-    with st.expander("Model parameter settings", expanded=False):
+    with st.expander("模型参数设置", expanded=False):
         if st.session_state.model_type == "Random Forest":
             display_random_forest_settings()
         elif st.session_state.model_type == "Decision Tree":
@@ -281,7 +281,7 @@ def display_model_parameters_settings() -> None:
 
 def train_and_evaluate_model() -> None:
     """Train and evaluate model"""
-    with st.spinner("Training in progress, please wait..."):
+    with st.spinner("正在训练，请稍候..."):
         try:
             param_ranges, n_trials = get_model_params()
 
@@ -317,20 +317,20 @@ def train_and_evaluate_model() -> None:
             display_training_success_message()
 
             if st.session_state.do_model_interpretation:
-                with st.spinner("Computing model interpretation..."):
+                with st.spinner("正在计算模型解释..."):
                     calculate_and_store_shap_values()
-                    st.success("Model interpretation completed!")
+                    st.success("模型解释完成！")
 
         except Exception as e:
-            st.error(f"Error during training: {str(e)}")
+            st.error(f"训练过程中出错：{str(e)}")
 
 
 def display_training_success_message() -> None:
     """Display training success message"""
-    success_message = "Model training completed!"
+    success_message = "模型训练完成！"
     if "best_trial" in st.session_state.model_results:
         success_message += (
-            f" Best hyperparameters found at trial {st.session_state.model_results['best_trial']}."
+            f"在第 {st.session_state.model_results['best_trial']} 次试验中找到最佳超参数。"
         )
     st.success(success_message)
 
@@ -352,7 +352,7 @@ def get_model_params() -> tuple:
 def display_model_records() -> None:
     """Display model records"""
     if not st.session_state.model_records.empty:
-        st.markdown("## Model Records")
+        st.markdown("## 模型记录")
         with st.container(border=True):
             columns_order = [
                 "Model ID",
@@ -409,22 +409,22 @@ def display_model_record_table(df: pd.DataFrame, columns_order: list) -> pd.Data
         df,
         column_config={
             "Save": st.column_config.CheckboxColumn(
-                "Save",
-                help="Select models to persist",
+                "保存",
+                help="选择要保存的模型",
                 default=False,
             ),
             "Best": st.column_config.CheckboxColumn(
-                "Best",
-                help="Best-performing model",
+                "最佳",
+                help="性能最佳的模型",
                 default=False,
             ),
             "CV Score": st.column_config.NumberColumn(
-                "CV Score",
+                "CV 分数",
                 format="%.4f",
-                help="For linear regression without CV, this is the training MSE.",
+                help="对于没有交叉验证的线性回归，这是训练 MSE。",
             ),
             "Test Score": st.column_config.NumberColumn(
-                "Test Score",
+                "测试分数",
                 format="%.4f",
             ),
         },
@@ -471,16 +471,16 @@ def save_selected_models(edited_df: pd.DataFrame) -> None:
                     timestamp,
                 )
                 st.success(
-                    f"Model {model_id} ({model_type}) saved to {file_path}"
+                    f"模型 {model_id} ({model_type}) 已保存到 {file_path}"
                 )
             else:
-                st.warning(f"Cannot save {model_id}: model object not found in memory.")
+                st.warning(f"无法保存 {model_id}：内存中未找到模型对象。")
 
 
 def display_results() -> None:
     """Display model results"""
     if st.session_state.model_results:
-        st.markdown("## Model Results")
+        st.markdown("## 模型结果")
 
         with st.container(border=True):
             tabs = get_result_tabs()
@@ -503,19 +503,19 @@ def display_results() -> None:
 def get_result_tabs() -> list:
     """Get result tab labels"""
     if st.session_state.problem_type == "classification":
-        tabs = ["Performance Overview"]
+        tabs = ["性能概览"]
         if st.session_state.split_test_set:
-            tabs.extend(["Confusion Matrix", "Classification Report"])
+            tabs.extend(["混淆矩阵", "分类报告"])
     else:
-        tabs = ["Performance Overview"]
+        tabs = ["性能概览"]
         if st.session_state.split_test_set:
-            tabs.append("Residual Plot")
+            tabs.append("残差图")
     return tabs
 
 
 def display_model_performance_overview() -> None:
     """Display performance overview"""
-    st.markdown("### Performance Overview")
+    st.markdown("### 性能概览")
     col1, col2 = st.columns(2)
     with col1:
         display_cv_score()
@@ -527,21 +527,21 @@ def display_model_performance_overview() -> None:
     display_r2_score()
 
     if not st.session_state.split_test_set:
-        st.info("Model trained on full data with no separate test set.")
+        st.info("模型使用全部数据训练，没有单独的测试集。")
 
 
 def display_cv_score() -> None:
     """Display cross-validation score"""
     if st.session_state.problem_type == "classification":
         st.metric(
-            label="CV mean ROC AUC",
+            label="CV 平均 ROC AUC",
             value=f"{st.session_state.model_results['cv_mean_score']:.4f}",
         )
     else:
         st.metric(
-            label="CV mean MSE",
+            label="CV 平均 MSE",
             value=f"{st.session_state.model_results['cv_mean_score']:.4f}",
-            help="For linear regression without CV, this is the training MSE.",
+            help="对于没有交叉验证的线性回归，这是训练 MSE。",
         )
 
 
@@ -549,12 +549,12 @@ def display_test_score() -> None:
     """Display test score"""
     if st.session_state.problem_type == "classification":
         st.metric(
-            label="Test ROC AUC",
+            label="测试 ROC AUC",
             value=f"{st.session_state.model_results['test_roc_auc']:.4f}",
         )
     else:
         st.metric(
-            label="Test MSE",
+            label="测试 MSE",
             value=f"{st.session_state.model_results['test_mse']:.4f}",
         )
 
@@ -568,47 +568,47 @@ def display_r2_score() -> None:
         col3, col4 = st.columns(2)
         with col3:
             st.metric(
-                label="Train R²",
+                label="训练 R²",
                 value=f"{st.session_state.model_results['train_r2']:.4f}",
             )
         if st.session_state.split_test_set:
             with col4:
                 st.metric(
-                    label="Test R²",
+                    label="测试 R²",
                     value=f"{st.session_state.model_results['test_r2']:.4f}",
                 )
 
 
 def display_confusion_matrix() -> None:
     """Display confusion matrix"""
-    st.markdown("### Confusion Matrix")
+    st.markdown("### 混淆矩阵")
     cm = st.session_state.model_results["test_confusion_matrix"]
     class_labels = st.session_state.model_results.get("classes")
     fig = create_confusion_matrix_plot(cm, class_labels)
     st.plotly_chart(fig)
 
-    with st.expander("How to read this", expanded=False):
+    with st.expander("如何理解", expanded=False):
         st.caption(CONFUSION_MATRIX_EXPLANATION)
 
 
 def display_classification_report() -> None:
     """Display classification report"""
-    st.markdown("### Classification Report")
+    st.markdown("### 分类报告")
     st.text(st.session_state.model_results["test_classification_report"])
 
-    with st.expander("How to read this", expanded=False):
+    with st.expander("如何理解", expanded=False):
         st.caption(CLASSIFICATION_REPORT_EXPLANATION)
 
 
 def display_residual_plot() -> None:
     """Display residual plot"""
-    st.markdown("### Residual Plot")
+    st.markdown("### 残差图")
     y_test = st.session_state.model_results["y_test"]
     y_pred = st.session_state.model_results["y_pred"]
     fig = create_residual_plot(y_test, y_pred)
     st.plotly_chart(fig)
 
-    with st.expander("How to read this", expanded=False):
+    with st.expander("如何理解", expanded=False):
         st.caption(REGRESSION_METRICS_EXPLANATION)
 
 
@@ -618,10 +618,10 @@ def display_model_interpretation() -> None:
         st.session_state.model_results
         and "feature_importance" in st.session_state.model_results
     ):
-        st.markdown("## Model Interpretation")
+        st.markdown("## 模型解释")
 
         with st.container(border=True):
-            tab1, tab2, tab3 = st.tabs(["Feature Importance", "SHAP Analysis", "SHAP Dependence Plot"])
+            tab1, tab2, tab3 = st.tabs(["特征重要性", "SHAP 分析", "SHAP 依赖图"])
 
             with tab1:
                 display_feature_importance()
@@ -635,14 +635,14 @@ def display_model_interpretation() -> None:
 
 def display_feature_importance() -> None:
     """Display feature importance"""
-    st.markdown("### Feature Importance")
+    st.markdown("### 特征重要性")
     feature_importance = st.session_state.model_results[
         "feature_importance"
     ].sort_values(ascending=True)
     fig = create_feature_importance_plot(feature_importance)
     st.plotly_chart(fig)
 
-    with st.expander("Explanation", expanded=False):
+    with st.expander("说明", expanded=False):
         if st.session_state.model_type == "Linear Regression":
             st.caption(LINEAR_REGRESSION_FEATURE_IMPORTANCE_EXPLANATION)
         else:
@@ -651,7 +651,7 @@ def display_feature_importance() -> None:
 
 def display_shap_importance() -> None:
     """Display SHAP feature importance analysis"""
-    st.markdown("### SHAP Feature Importance")
+    st.markdown("### SHAP 特征重要性")
     if "shap_results" not in st.session_state:
         calculate_and_store_shap_values()
 
@@ -661,18 +661,18 @@ def display_shap_importance() -> None:
         )
         st.plotly_chart(fig, use_container_width=True)
 
-        with st.expander("Explanation", expanded=False):
+        with st.expander("说明", expanded=False):
             st.markdown(SHAP_FEATURE_IMPORTANCE_EXPLANATION)
 
 
 def display_shap_dependence() -> None:
     """Display SHAP dependence plot"""
-    st.markdown("### SHAP Dependence Plot")
+    st.markdown("### SHAP 依赖图")
     if "shap_results" in st.session_state:
         processed_feature_names = st.session_state.shap_results[
             "processed_feature_names"
         ]
-        selected_feature = st.selectbox("Select feature", options=processed_feature_names)
+        selected_feature = st.selectbox("选择特征", options=processed_feature_names)
 
         fig = create_shap_dependence_plot(
             st.session_state.shap_results["shap_values"],
@@ -682,7 +682,7 @@ def display_shap_dependence() -> None:
         )
         st.plotly_chart(fig, use_container_width=True)
 
-        with st.expander("Explanation", expanded=False):
+        with st.expander("说明", expanded=False):
             st.markdown(SHAP_DEPENDENCE_PLOT_EXPLANATION)
 
 
@@ -691,7 +691,7 @@ def calculate_and_store_shap_values() -> None:
     if "shap_results" in st.session_state:
         del st.session_state.shap_results
 
-    with st.spinner("Computing SHAP values, this may take a while..."):
+    with st.spinner("正在计算 SHAP 值，可能需要一些时间..."):
         try:
             model_step = "estimator"
             shap_results = calculate_shap_values(
@@ -703,8 +703,8 @@ def calculate_and_store_shap_values() -> None:
             )
             st.session_state.shap_results = shap_results
         except Exception as e:
-            st.error(f"Error computing SHAP values: {str(e)}")
-            st.error("Please verify model type and data compatibility, or try alternative interpretation methods.")
+            st.error(f"计算 SHAP 值时出错：{str(e)}")
+            st.error("请验证模型类型和数据兼容性，或尝试其他解释方法。")
 
 
 # Main functions are in frontend; backend focuses on core logic
