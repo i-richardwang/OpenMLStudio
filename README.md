@@ -5,6 +5,8 @@
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 ![Version](https://img.shields.io/badge/Version-1.0.0-orange.svg)
 
+English | [简体中文](README_zh.md)
+
 An open-source Streamlit-based ML studio for binary classification (2 classes) and regression.
 Supports data upload, model training, evaluation, SHAP interpretation, and prediction.
 
