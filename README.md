@@ -1,9 +1,9 @@
 # OpenMLStudio
 
 ![Python](https://img.shields.io/badge/Python-3.12+-blue.svg)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.48+-red.svg)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.49+-red.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
-![Version](https://img.shields.io/badge/Version-1.0.0-orange.svg)
+![Version](https://img.shields.io/badge/Version-1.1.0-orange.svg)
 
 English | [简体中文](README_zh.md)
 
@@ -103,22 +103,40 @@ graph TB
 
 ### 📁 Core Modules
 
+The codebase is split into a **pure ML backend** (no UI dependencies, unit-tested)
+and a **Streamlit frontend** that only handles presentation.
+
 ```
 OpenMLStudio/
-├── backend/analysis/         # 🧠 Core ML logic
-│   ├── model_utils.py        # Core utilities
-│   ├── model_training.py     # Training engine
-│   ├── model_prediction.py   # Prediction engine
-│   ├── shap_analysis.py      # SHAP explanations
-│   ├── visualization.py      # Performance visuals
-│   ├── random_forest_trainer.py       # Random Forest
-│   ├── decision_tree_trainer.py       # Decision Tree
-│   ├── xgboost_trainer.py             # XGBoost
-│   └── linear_regression_trainer.py   # Linear Regression
-├── frontend/                 # 🌐 Web UI
-├── data/ml_models/          # 💾 Model storage
-├── pyproject.toml           # 🔧 Dependencies & config
-└── uv.lock                  # 🔒 Dependency lock file
+├── backend/                      # 🧠 Pure ML logic (no Streamlit imports)
+│   ├── config.py                 # Constants, paths, default search spaces
+│   └── ml/
+│       ├── columns.py            # Robust feature dtype inference
+│       ├── preprocessing.py      # Stratified split + dense preprocessor
+│       ├── evaluation.py         # Scoring, metrics, feature importance
+│       ├── training.py           # Training orchestration
+│       ├── prediction.py         # ModelPredictor (load & predict)
+│       ├── persistence.py        # Save / list models
+│       ├── shap_analysis.py      # SHAP explanations
+│       ├── explanations.py       # Explanatory text
+│       └── models/               # Model wrappers + registry
+│           ├── base.py           # BaseModel / OptunaSearchModel
+│           ├── random_forest.py  # Random Forest
+│           ├── decision_tree.py  # Decision Tree
+│           ├── xgboost_model.py  # XGBoost (+ label-safe classifier)
+│           ├── linear_regression.py  # Linear Regression
+│           └── registry.py       # Name → class / valid-param lookup
+├── frontend/                     # 🌐 Streamlit Web UI
+│   ├── app.py                    # Entry point & navigation
+│   ├── Home.py                   # Landing page
+│   ├── charts.py                 # Plotly chart builders
+│   ├── state.py                  # Session-state defaults
+│   ├── ui_components.py          # Sidebar / footer / styles
+│   └── pages/modeling.py         # Train / evaluate / interpret / predict UI
+├── tests/                        # ✅ Backend unit tests (pytest)
+├── data/ml_models/               # 💾 Model storage
+├── pyproject.toml                # 🔧 Dependencies & config
+└── uv.lock                       # 🔒 Dependency lock file
 ```
 
 ## Features
@@ -141,6 +159,16 @@ uv run streamlit run frontend/app.py
 
 # Open http://localhost:8501
 ```
+
+## Development
+
+```bash
+# Run the backend test suite
+uv run pytest
+```
+
+The `backend` package contains no UI code and can be imported and tested
+independently of Streamlit.
 
 ## 📋 Usage Flow
 

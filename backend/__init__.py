@@ -1,1 +1,1 @@
-# Backend module for OpenMLStudio - Open Source Machine Learning Studio
+"""OpenMLStudio backend: pure machine-learning logic with no UI dependencies."""

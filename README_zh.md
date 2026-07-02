@@ -1,9 +1,9 @@
 # OpenMLStudio
 
 ![Python](https://img.shields.io/badge/Python-3.12+-blue.svg)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.48+-red.svg)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.49+-red.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
-![Version](https://img.shields.io/badge/Version-1.0.0-orange.svg)
+![Version](https://img.shields.io/badge/Version-1.1.0-orange.svg)
 
 [English](README.md) | 简体中文
 
@@ -102,22 +102,40 @@ graph TB
 
 ### 📁 核心模块
 
+代码分为**纯 ML 后端**（不依赖任何 UI 框架、有单元测试覆盖）与只负责展示的
+**Streamlit 前端**两层。
+
 ```
 OpenMLStudio/
-├── backend/analysis/         # 🧠 核心机器学习逻辑
-│   ├── model_utils.py        # 基础工具
-│   ├── model_training.py     # 训练引擎
-│   ├── model_prediction.py   # 预测引擎
-│   ├── shap_analysis.py      # SHAP 模型解释
-│   ├── visualization.py      # 性能可视化
-│   ├── random_forest_trainer.py       # 随机森林
-│   ├── decision_tree_trainer.py       # 决策树
-│   ├── xgboost_trainer.py             # XGBoost
-│   └── linear_regression_trainer.py   # 线性回归
-├── frontend/                 # 🌐 Web 界面
-├── data/ml_models/          # 💾 模型存储
-├── pyproject.toml           # 🔧 依赖和配置
-└── uv.lock                  # 🔒 依赖锁定文件
+├── backend/                      # 🧠 纯 ML 逻辑（不 import Streamlit）
+│   ├── config.py                 # 常量、路径、默认搜索空间
+│   └── ml/
+│       ├── columns.py            # 稳健的特征类型推断
+│       ├── preprocessing.py      # 分层切分 + dense 预处理器
+│       ├── evaluation.py         # 打分、指标、特征重要度
+│       ├── training.py           # 训练编排
+│       ├── prediction.py         # ModelPredictor（加载与预测）
+│       ├── persistence.py        # 保存 / 列出模型
+│       ├── shap_analysis.py      # SHAP 解释
+│       ├── explanations.py       # 说明文案
+│       └── models/               # 模型封装 + 注册表
+│           ├── base.py           # BaseModel / OptunaSearchModel
+│           ├── random_forest.py  # 随机森林
+│           ├── decision_tree.py  # 决策树
+│           ├── xgboost_model.py  # XGBoost（含保留原始标签的分类器）
+│           ├── linear_regression.py  # 线性回归
+│           └── registry.py       # 名称→类 / 合法参数查询
+├── frontend/                     # 🌐 Streamlit Web 界面
+│   ├── app.py                    # 入口与导航
+│   ├── Home.py                   # 首页
+│   ├── charts.py                 # Plotly 图表
+│   ├── state.py                  # 会话状态默认值
+│   ├── ui_components.py          # 侧边栏 / 页脚 / 样式
+│   └── pages/modeling.py         # 训练 / 评估 / 解释 / 预测 界面
+├── tests/                        # ✅ 后端单元测试（pytest）
+├── data/ml_models/               # 💾 模型存储
+├── pyproject.toml                # 🔧 依赖和配置
+└── uv.lock                       # 🔒 依赖锁定文件
 ```
 
 ## ✨ 核心功能

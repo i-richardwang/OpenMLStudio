@@ -1,34 +1,23 @@
-import streamlit as st
-import sys
-import os
+"""OpenMLStudio Streamlit entry point."""
+
 import logging
+import sys
+from pathlib import Path
 
-# Add project root to Python path
-project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-sys.path.append(project_root)
+# Make the project importable even when the package is not installed.
+_PROJECT_ROOT = str(Path(__file__).resolve().parent.parent)
+if _PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, _PROJECT_ROOT)
 
-# Basic logging configuration so model trainers' logs are visible consistently
+import streamlit as st  # noqa: E402
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
 )
 
-# Pages config
 home_page = st.Page("Home.py", title="Home", icon=":material/home:", default=True)
-modeling_analysis = st.Page(
-    "page/modeling_analysis.py",
-    title="Modeling",
-    icon=":material/monitoring:",
-)
+modeling_page = st.Page("pages/modeling.py", title="Modeling", icon=":material/monitoring:")
 
-# Page groups
-account_pages = [home_page]
-analysis_pages = [modeling_analysis]
-
-# Create navigation
-pg = st.navigation({
-    "Home": account_pages,
-    "Modeling": analysis_pages
-})
-
-pg.run()
+navigation = st.navigation({"Home": [home_page], "Modeling": [modeling_page]})
+navigation.run()

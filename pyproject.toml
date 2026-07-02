@@ -1,7 +1,7 @@
 [project]
 name = "openmlstudio"
-version = "1.0.0"
-description = "Streamlit-based ML modeling demo with training, evaluation, SHAP explanations, and prediction"
+version = "1.1.0"
+description = "Streamlit-based ML modeling studio with training, evaluation, SHAP explanations, and prediction"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { file = "LICENSE" }
@@ -11,7 +11,8 @@ authors = [
 dependencies = [
   "pandas",
   "numpy",
-  "streamlit",
+  "scipy",
+  "streamlit>=1.49",  # width="stretch"/"content" API (replaces use_container_width)
   "scikit-learn",
   "joblib",
   "xgboost",
@@ -20,7 +21,6 @@ dependencies = [
   "shap>=0.45.0",
   "numba>=0.59.0",
   "llvmlite>=0.42.0",
-  "python-dotenv",
   "openpyxl",
 ]
 
@@ -36,16 +36,35 @@ build-backend = "hatchling.build"
 
 [tool.uv]
 package = true
-dev-dependencies = []
+
+[dependency-groups]
+dev = [
+  "pytest",
+  "ruff",
+]
 
 # Explicitly configure which files go into the wheel so editable installs work
 [tool.hatch.build.targets.wheel]
-packages = ["backend", "scripts"]
+packages = ["backend", "frontend", "scripts"]
 include = [
-  "frontend/**",
   "data/**",
   "README.md",
   "LICENSE",
 ]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "slow: end-to-end tests that train models (deselect with '-m \"not slow\"')",
+]
 
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# Explanatory UI copy is prose; its long paragraph lines are intentional.
+"backend/ml/explanations.py" = ["E501"]

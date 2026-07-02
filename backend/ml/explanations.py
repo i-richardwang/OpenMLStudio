@@ -1,4 +1,4 @@
-## Removed unused constant ML_TOOL_INFO
+"""User-facing explanatory text for metrics and plots."""
 
 CONFUSION_MATRIX_EXPLANATION = """
 The confusion matrix is a key tool to evaluate classification model performance. It compares predicted versus actual classes.
@@ -100,5 +100,3 @@ For linear regression, feature importance is derived from the absolute value of 
 Larger absolute values imply greater influence on predictions.
 Note that this ignores feature scaling; interpret in the context of feature meaning and scale.
 """
-
-## Removed unused constant XGBOOST_LABEL_ENCODING_EXPLANATION
